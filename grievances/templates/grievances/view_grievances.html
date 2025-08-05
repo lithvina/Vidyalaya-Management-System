@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Grievances</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            text-align: center;
+            margin: 0px;
+            padding-top: 50px;
+        }
+        .container {
+            width: 90%;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .search-input {
+            padding: 10px;
+            width: 300px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .search-button {
+            padding: 10px;
+            font-size: 16px;
+            background-color: #281d55;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .search-button:hover {
+            background-color: #a06b18;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            white-space: nowrap;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+        .action-buttons {
+            text-align: center;
+        }
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            color: white;
+        }
+        .view-btn {
+            background-color: #28a745;
+        }
+        .delete-btn {
+            background-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>"Monitor and review all submitted grievances efficiently!"</h2>
+    <div class="btn-container" style="text-align: left; margin-top: 20px;">
+        <a href="{% url 'admin_dashboard' %}" class="search-button" style="background-color: #27b4b2;">
+            ⬅ Back to Admin Dashboard
+        </a>
+    </div>
+    <h3>Submitted Grievances</h3>
+
+    <div class="search-container">
+        <form method="GET">
+            <input type="text" name="q" class="search-input" placeholder="Search by Category, Status, etc." value="{{ query }}">
+            <button type="submit" class="search-button">Search</button>
+            {% if query %}
+                <a href="{% url 'view_grievances' %}" class="search-button" style="background-color: #dc3545;">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+    
+    <div class="container">
+      
+
+        {% if grievances %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Submission ID</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Submitted At</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grievance in grievances %}
+                <tr>
+                    <td>{{ grievance.id }}</td>
+                    <td>{{ grievance.category }}</td>
+                    <td>{{ grievance.description }}</td>
+                    <td>{{ grievance.submitted_at }}</td>
+                    <td>
+                        <form action="{% url 'update_grievance_status' grievance.id %}" method="post">
+                            {% csrf_token %}
+                            <select name="status" onchange="this.form.submit()">
+                                <option value="Pending" {% if grievance.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="Resolved" {% if grievance.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                                <option value="In Progress" {% if grievance.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Rejected" {% if grievance.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                            </select>
+                        </form>
+                    </td>
+                    
+                    <td class="action-buttons">
+                        <a href="{% url 'grievance_detail' grievance.id %}" class="btn view-btn">View</a>
+                        <form action="{% url 'delete_grievance' grievance.id %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn delete-btn">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No grievances found.</p>
+        {% endif %}
+    </div>
+   
+</body>
+</html>

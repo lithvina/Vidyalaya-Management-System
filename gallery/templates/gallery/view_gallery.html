@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Gallery</title>
+    <!-- Lightbox2 CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        /* General Styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0A192F, #162A4F);
+            margin: 0;
+            padding: 0;
+            position: relative;
+            overflow-x: hidden;
+            color: #ffffff;
+        }
+
+        /* Subtle Animated Border */
+        body::before {
+            content: "";
+            position: absolute;
+            top: -2px; left: -2px;
+            width: 100%; height: 100%;
+            border: 6px solid transparent;
+            animation: border-glow 3s linear infinite;
+            z-index: -1;
+            border-radius: 12px;
+        }
+
+        @keyframes border-glow {
+            0% { border-color: #29b6f6; }
+            50% { border-color: #ffcc00; }
+            100% { border-color: #29b6f6; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Title Animation */
+        .gallery-title {
+            font-size: 45px;
+            font-weight: 700;
+            color: #FFD700;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            opacity: 0;
+            animation: fadeSlideIn 1.2s ease-out forwards;
+            position: relative;
+        }
+
+        /* Glowing Line Under Title */
+        .title-line {
+            width: 0;
+            height: 4px;
+            background: #29b6f6;
+            margin: 10px auto 30px;
+            border-radius: 10px;
+            animation: lineExpand 1.5s ease-out forwards;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes lineExpand {
+            from { width: 0; }
+            to { width: 160px; }
+        }
+
+        /* Gallery Grid */
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            justify-content: center;
+        }
+
+        /* Gallery Item */
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.4s ease-in-out, box-shadow 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05) rotate(-2deg);
+            box-shadow: 0 10px 25px rgba(255, 204, 0, 0.4);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            border-radius: 12px;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .gallery-item:hover img {
+            opacity: 0.8;
+        }
+
+        /* Caption */
+        .caption {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: rgba(255, 215, 0, 0.9);
+            color: #0b254d;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 12px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .gallery-item:hover .caption {
+            transform: translateY(0);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 35px;
+        }
+
+        .pagination a {
+            padding: 12px 18px;
+            margin: 5px;
+            background: #29b6f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pagination a:hover {
+            background: #FFD700;
+            color: #0A192F;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .pagination .disabled {
+            background: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .gallery-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .gallery-container {
+                grid-template-columns: repeat(1, 1fr);
+            }
+        } a {
+            display: block;
+            margin-top: 15px;
+            margin-left: 2px;
+            text-align: center;
+            color: #bd831e;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="gallery-title">School Gallery</h1>
+        <div class="title-line"></div>
+
+        <!-- Gallery Images -->
+        <div class="gallery-container">
+            {% for image in page_obj %}
+            <div class="gallery-item">
+                <a href="{{ image.image.url }}" data-lightbox="school-gallery" data-title="{{ image.caption }}">
+                    <img src="{{ image.image.url }}" alt="{{ image.caption }}">
+                    <div class="caption">{{ image.caption }}</div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+
+        <div class="pagination">
+            <a href="{% if request.META.HTTP_REFERER %}{{ request.META.HTTP_REFERER }}{% else %}{% url 'upload_gallery' %}{% endif %}" class="btn">
+                Back
+            </a>
+            
+
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            {% else %}
+                <a class="disabled">Previous</a>
+            {% endif %}
+
+            <span style="padding: 12px; font-size: 16px; font-weight: bold; color: #FFD700;">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+            {% else %}
+                <a class="disabled">Next</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Lightbox2 JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+</body>
+</html>

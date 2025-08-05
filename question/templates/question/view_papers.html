@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Question Papers</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .filter-section {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        select {
+            padding: 8px;
+            font-size: 16px;
+            border-radius: 5px;
+            margin: 0 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        th {
+            background: #007bff;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .download-btn {
+            background: #28a745;
+            color: white;
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        .back-link {
+            position: fixed;
+            bottom: 88%;
+            left: 1%;
+            font-size: 18px;
+            color: white;
+            text-decoration: none;
+            background-color: #24b694;
+            font-weight: bold;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background-color: #2c5d75;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+  
+    <a href="{% url 'home' %}" class="back-link">Back to home Page</a>
+
+    <div class="container">
+        <h2>SSLC Question Papers</h2>
+
+        <!-- Filter Dropdowns -->
+        <div class="filter-section">
+            <label for="subject-filter">Filter by Subject: </label>
+            <select id="subject-filter" onchange="filterPapers()">
+                <option value="all">All Subjects</option>
+                <option value="English">English</option>
+                <option value="Kannada">Kannada</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Maths">Maths</option>
+                <option value="Social">Social</option>
+                <option value="Science">Science</option>
+            </select>
+    
+            <label for="year-filter">Filter by Year: </label>
+            <select id="year-filter" onchange="filterPapers()">
+                <option value="all" {% if request.GET.year == "all" %}selected{% endif %}>All Years</option>
+                {% for year in years %}
+                    <option value="{{ year }}" {% if request.GET.year == year|stringformat:"s" %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+            
+
+        {% if papers %}
+        <table>
+            <tr>
+                <th>Title</th>
+                <th>Subject</th>
+                <th>Year</th>
+                <th>Download</th>
+            </tr>
+            {% for paper in papers %}
+                <tr class="paper-row" data-subject="{{ paper.subject }}" data-year="{{ paper.year }}">
+                    <td>{{ paper.title }}</td>
+                    <td>{{ paper.subject }}</td>
+                    <td>{{ paper.year }}</td>
+                    <td><a href="{{ paper.pdf.url }}" class="download-btn" download>Download</a></td>
+                </tr>
+            {% endfor %}
+        </table>
+        {% endif %}
+
+        <!-- Message when no papers match filters -->
+        <p id="no-papers-message" style="text-align: center; color: #777; display: none;">
+            Paper not yet uploaded.
+        </p>
+    </div>
+
+    <script>
+        function filterPapers() {
+            var selectedSubject = document.getElementById("subject-filter").value;
+            var selectedYear = document.getElementById("year-filter").value;
+            var rows = document.querySelectorAll(".paper-row");
+            var noPapersMessage = document.getElementById("no-papers-message");
+            var hasVisibleRow = false; // Flag to check if at least one row is shown
+
+            rows.forEach(function(row) {
+                var subjectMatch = selectedSubject === "all" || row.getAttribute("data-subject") === selectedSubject;
+                var yearMatch = selectedYear === "all" || row.getAttribute("data-year") === selectedYear;
+
+                if (subjectMatch && yearMatch) {
+                    row.style.display = "";
+                    hasVisibleRow = true;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            // Show message if no rows are visible
+            if (hasVisibleRow) {
+                noPapersMessage.style.display = "none";
+            } else {
+                noPapersMessage.style.display = "block";
+            }
+        }
+    </script>
+
+</body>
+</html>

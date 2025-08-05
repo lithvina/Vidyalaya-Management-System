@@ -1,0 +1,592 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Application Form</title>
+    <style>
+    body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    padding: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+form {
+    background: white;
+    max-width: 800px;
+    width: 100%;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    border: 3px solid #002855; /* Deep Navy Blue */
+    position: relative;
+}
+
+h1 {
+    text-align: center;
+    color: #002855; /* Deep Navy Blue */
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: bold;
+    font-size: 25px;
+    margin-bottom: 20px;
+    display: block;
+    width: 100%;
+}
+
+h2 {
+    text-align: center;
+    color: #002855; /* Deep Navy Blue */
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 20px;
+    display: block;
+    width: 100%;
+}
+
+/* Form Header */
+h3 {
+    text-align: center;
+    color: #002855;
+    font-weight: bold;
+}
+
+/* Labels */
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 12px;
+    color: #333;
+}
+
+/* Input Fields, Select, Textarea */
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border: 2px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Input Focus Effect */
+input:focus, select:focus, textarea:focus {
+    border-color: #002855; /* Deep Navy Blue */
+    outline: none;
+    box-shadow: 0 0 8px rgba(0, 40, 85, 0.3);
+}
+
+/* Gender Radio Button Container */
+.gender-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.gender-container input {
+    width: 18px;
+    height: 18px;
+}
+
+/* Submit Button */
+button {
+    width: 100%;
+    padding: 12px;
+    background: #002855; /* Deep Navy Blue */
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.3s ease-in-out;
+}
+
+button:hover {
+    background: #014F86; /* Slightly lighter blue */
+    transform: translateY(-2px);
+}
+
+.required {
+    color: red;
+    font-weight: bold;
+}
+
+/* Border Layout with Padding */
+.form-container {
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid #002855;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Declaration Box */
+.declaration {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    background: #d3d3d3; /* Light Grey */
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+    border-left: 5px solid #002855; /* Deep Navy Blue */
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.declaration ul {
+    margin: 10px 0;
+    padding-left: 20px;
+}
+
+.declaration input {
+    width: 20px;
+    height: 20px;
+    margin-right: 10px;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.checkbox-container input {
+    width: 20px;
+    height: 20px;
+}
+
+.checkbox-container label {
+    font-weight: normal;
+}
+
+/* Logo and Heading Container */
+.logo-heading {
+    display: flex;
+    align-items: center; /* Align logo and heading */
+    gap: 1px; /* Reduce gap between logo & heading */
+    transition: all 0.3s ease-in-out;
+}
+
+/* Logo Styling */
+.logo-heading img {
+    max-height: 70px; /* Smaller default logo size */
+    width: auto;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Heading Styling */
+.logo-heading h1 {
+    text-align: center;
+    color: #002855; /* Deep Navy Blue */
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: bold;
+    font-size: 27px;
+    margin-bottom: 10px;
+    display: block;
+    width: 100%;
+}
+
+
+    </style>
+</head>
+<body>
+        
+        <form action="{% url 'submit_form' %}" enctype="multipart/form-data" method="POST">
+            {% csrf_token %}
+            <div class="logo-heading">
+                <img src="{% static 'images/logo1.png' %}" alt="logo">
+                <h1>BALAYESU VIDYALAYA GROUP OF INSTITUTIONS</h1>
+            </div>
+            <h2>ADMISSION FORM</h2>
+        
+        <label for="standard">Standard Applying For:</label>
+        <select id="standard" name="standard" required onchange="toggleFields(); validateDOB();">
+            <option value="">- Select -</option>
+            <option value="LKG">LKG</option>
+            <option value="UKG">UKG</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+        </select>
+        
+        <label for="applied_category">Applied Category:</label>
+        <select id="applied_category" name="applied_category" required>
+            <option value="">- Select -</option>
+            <option value="General">General</option>
+            <option value="SC/ST">SC/ST</option>
+            <option value="OBC">OBC</option>
+            <option value="Other">Other</option>
+        </select>
+        
+        <h3>PERSONAL DETAILS</h3>
+        <label for="student_name">Name of the Student:<span class="required">*</span></label>
+        <small style="color: gray; display: block;">Enter Full Name</small>
+        <input type="text" id="student_name" name="student_name" maxlength="25" required>
+        
+        <label for="dob">Date of Birth:<span class="required">*</span></label>
+        <small style="color: #0b083c; font-size: 12px;">
+            📅 Please select your Date of Birth using the calendar icon.
+        </small>
+        <input type="date" id="dob" name="dob" required onchange="validateDOB()" onkeydown="return false" placeholder="Select DOB from calendar">
+        
+        <label for="place_of_birth">Place of Birth:<span class="required">*</span></label>
+        <input type="text" id="place_of_birth" name="place_of_birth" maxlength="15" required>
+        
+        <label>Gender:<span class="required">*</span></label>
+        <div class="gender-container">
+        <input type="radio" id="male" name="gender" value="Male" required>
+        <label for="male">Male</label>
+    
+        <input type="radio" id="female" name="gender" value="Female" required>
+        <label for="female">Female</label>
+        </div>
+
+
+        <label for="blood_group">Blood Group:</label>
+        <input type="text" id="blood_group" name="blood_group" required oninput="validateBloodGroup(event)">
+        
+        <label for="mother_tongue">Mother Tongue:</label>
+        <input type="text" id="mother_tongue" name="mother_tongue" maxlength="10" required>
+        
+<label for="nationality">Nationality:<span class="required">*</span></label>
+<select id="nationality" name="nationality" required>
+    <option value="">--Select Nationality--</option>
+    <option value="Indian">Indian</option>
+    <option value="American">American</option>
+    <option value="British">British</option>
+    <option value="Canadian">Canadian</option>
+    <option value="Australian">Australian</option>
+    <option value="Other">Other</option>
+</select>
+
+        
+        <label for="religion">Religion:</label>
+        <select id="religion" name="religion" required>
+            <option value="">- Select -</option>
+            <option value="Hindu">Hindu</option>
+            <option value="Christian">Christian</option>
+            <option value="Muslim">Muslim</option>
+            <option value="Other">Other</option>
+        </select>
+        
+        <label for="previous_school">Previous School Name and Address:<span class="required">*</span></label>
+        <textarea id="previous_school" name="previous_school" maxlength="80" required></textarea>
+        
+        <label for="grade">Grade in Previous Exam:<span class="required">*</span></label>
+        <input type="text" id="grade" name="grade" required oninput="validateGrade(event)">
+
+        <label for="max_marks">Maximum Marks in Previous Class:<span class="required">*</span></label>
+        <small style="color: gray; display: block;">If Max Marks exceed 600 enter the core subject marks.</small>
+        <input type="number" id="max_marks" name="max_marks" required min="1" >
+
+        <label for="marks">Marks Obtained:<span class="required">*</span></label>
+        <small style="color: gray; display: block;">Marks will be validated against the max marks entered above</small>
+        <input type="number" id="marks" name="marks" required min="0" max="600">
+        
+        <label for="student_photo">Student Photo:</label>
+        <input type="file" id="student_photo" name="student_photo" accept="image/*" required onchange="validateFileUpload()">
+        
+        <h3>FAMILY DETAILS</h3>
+        
+        <label for="father_name">Father's Name:<span class="required">*</span></label>
+        <input type="text" id="father_name" name="father_name" maxlength="25" required>
+        
+        <label for="father_email">Father's Email:</label>
+        <input type="email" id="father_email" name="father_email" maxlength="30" oninput="validateGmail(event)" >
+        
+        <label for="father_mobile">Father's Mobile No:<span class="required">*</span></label>
+        <input type="tel" id="father_mobile" name="father_mobile" required oninput="validateMobileNumber(event)">
+        
+        <label for="father_office">Father's Office Address:<span class="required">*</span></label>
+        <textarea id="father_office" name="father_office" maxlength="80" required></textarea>
+        
+        <label for="mother_name">Mother's Name:<span class="required">*</span></label>
+        <input type="text" id="mother_name" name="mother_name" maxlength="20" required>
+        
+        <label for="mother_email">Mother's Email:</label>
+        <input type="email" id="mother_email" name="mother_email" maxlength="30" oninput="validateGmail(event)">
+        
+        <label for="mother_mobile">Mother's Mobile No:<span class="required">*</span></label>
+        <input type="tel" id="mother_mobile" name="mother_mobile" required oninput="validateMobileNumber(event)">
+        
+        <label for="mother_office">Mother's Office Address:</label>
+        <textarea id="mother_office" name="mother_office" maxlength="80" ></textarea>
+        
+        <label for="residential_address">Residential Address:<span class="required">*</span></label>
+        <textarea id="residential_address" name="residential_address" maxlength="80" required></textarea>
+        
+        <h3>DECLARATION</h3>
+        <div class="declaration">
+            <p>By submitting this form, I acknowledge that:</p>
+            <ul>
+                <li>All the details provided are accurate and complete.</li>
+                <li>The submitted documents are authentic.</li>
+                <li>I agree to abide by the school's rules and regulations.</li>
+                <li>Admission will be subject to verification and approval.</li>
+            </ul>
+            <div class="checkbox-container">
+                <input type="checkbox" id="declaration" name="declaration" required>
+                <label for="declaration">I certify that I have read and understood the above points.</label>
+            </div>
+        </div>       
+        
+        <button type="submit">Submit Application</button>
+    </form>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            function restrictAlphabet(event) {
+                event.target.value = event.target.value.replace(/[^A-Za-z\s]/g, '');
+            }
+        
+            function restrictNumbers(event) {
+                event.target.value = event.target.value.replace(/\D/g, '');
+            }
+        
+            function validateGmailField(fieldId) {
+                const field = document.getElementById(fieldId);
+                const email = field.value.trim();
+                const gmailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+                if (email !== "" && (!gmailPattern.test(email) || email.length > 30)) {
+                    alert("Please enter a valid Gmail address (e.g., name@gmail.com)");
+                    field.value = "";
+                    field.focus();
+                }
+            }
+        
+            document.getElementById("father_email")?.addEventListener("blur", () => validateGmailField("father_email"));
+            document.getElementById("mother_email")?.addEventListener("blur", () => validateGmailField("mother_email"));
+        
+            function validateDOB() {
+                let dobInput = document.getElementById("dob");
+                let standardInput = document.getElementById("standard");
+                if (!dobInput.value || !standardInput.value) return;
+        
+                let dob = new Date(dobInput.value);
+                let today = new Date();
+                if (dob > today) {
+                    alert("Date of Birth cannot be in the future!");
+                    dobInput.value = "";
+                    return;
+                }
+        
+                let age = today.getFullYear() - dob.getFullYear();
+                let cutoffDate = new Date(today.getFullYear(), 3, 1); // April 1
+                if (dob > cutoffDate) age--;
+        
+                let ageRequirements = {
+                    "LKG": [3, 4], "UKG": [4, 5], "1": [5, 6], "2": [6, 7], "3": [7, 8],
+                    "4": [8, 9], "5": [9, 10], "6": [10, 11], "7": [11, 12],
+                    "8": [12, 13], "9": [13, 14], "10": [14, 15]
+                };
+        
+                let [minAge, maxAge] = ageRequirements[standardInput.value] || [0, 100];
+                if (age < minAge || age > maxAge) {
+                    alert(`Invalid Age! Age for ${standardInput.value} should be between ${minAge} and ${maxAge}.`);
+                    dobInput.value = "";
+                }
+            }
+        
+            function validateBloodGroup(event) {
+                let value = event.target.value.toUpperCase().trim();
+                let regex = /^(A|B|O|AB)[+-]$/;
+                if (!regex.test(value)) {
+                    alert("Invalid blood group! Format should be A+, B-, O+, AB-, etc.");
+                    event.target.value = "";
+                }
+            }
+        
+            function validateGrade(event) {
+                let value = event.target.value.toUpperCase().trim();
+                let regex = /^[A-D][+]?$/;
+                if (!regex.test(value)) {
+                    alert("Invalid grade! Use A, B, C, D, A+, B-, etc.");
+                    event.target.value = "";
+                }
+            }
+        
+            function validateFileUpload() {
+                let fileInput = document.getElementById("student_photo");
+                let file = fileInput.files[0];
+        
+                if (file) {
+                    let fileSizeMB = file.size / 1024 / 1024;
+                    let allowedExtensions = /\.(jpg|jpeg|png)$/i;
+        
+                    if (!allowedExtensions.test(file.name)) {
+                        alert("Invalid file type! Only JPG, JPEG, and PNG images are allowed.");
+                        fileInput.value = "";
+                        return;
+                    }
+        
+                    if (fileSizeMB > 2) {
+                        alert("File size exceeds 2MB! Please upload a smaller image.");
+                        fileInput.value = "";
+                    }
+                }
+            }
+        
+            function validateMobileNumber(event, onSubmit = false) {
+    let input = event.target;
+    let value = input.value.replace(/\D/g, '');
+
+    // Limit to 10 digits
+    if (value.length > 10) value = value.slice(0, 10);
+    input.value = value;
+
+    const invalid_numbers = new Set([
+        '0000000000', '1234567890', '1111111111', '2222222222',
+        '3333333333', '4444444444', '5555555555', '6666666666',
+        '7777777777', '8888888888', '9999999999'
+    ]);
+
+    // Real-time border color
+    if (event.type === 'input') {
+        if (value.length === 10 && /^[6789]/.test(value) && !invalid_numbers.has(value)) {
+            input.style.borderColor = "green";
+        } else {
+            input.style.borderColor = "red";
+        }
+    }
+
+    // Strict checks on blur or form submit
+    if (onSubmit || event.type === 'blur') {
+        if (value.length !== 10) {
+            alert("Mobile Number must be exactly 10 digits.");
+            input.value = "";
+            input.style.borderColor = "red";
+            return false;
+        } else if (!/^[6789]/.test(value)) {
+            alert("Invalid Mobile Number! It must start with 6, 7, 8, or 9.");
+            input.value = "";
+            input.style.borderColor = "red";
+            return false;
+        } else if (invalid_numbers.has(value)) {
+            alert("Invalid Mobile Number! This number is not allowed.");
+            input.value = "";
+            input.style.borderColor = "red";
+            return false;
+        } else {
+            input.style.borderColor = "green";
+        }
+    }
+    return true;
+}
+
+document.getElementById("father_mobile")?.addEventListener("input", (e) => validateMobileNumber(e));
+document.getElementById("mother_mobile")?.addEventListener("input", (e) => validateMobileNumber(e));
+
+document.getElementById("father_mobile")?.addEventListener("blur", (e) => validateMobileNumber(e, true));
+document.getElementById("mother_mobile")?.addEventListener("blur", (e) => validateMobileNumber(e, true));
+document.getElementById("blood_group")?.addEventListener("blur", validateBloodGroup);
+document.getElementById("grade")?.addEventListener("input", validateGrade);
+document.getElementById("dob")?.addEventListener("change", validateDOB);
+document.getElementById("student_photo")?.addEventListener("change", validateFileUpload);
+
+const maxField = document.getElementById("max_marks");
+const marksField = document.getElementById("marks");
+
+// Restrict max marks input to numbers only and max 3 digits
+maxField?.addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 3);
+});
+
+// Restrict marks input to numbers only and max 3 digits
+marksField?.addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 3);
+});
+
+// Clear "Marks Obtained" when "Maximum Marks" field is focused
+maxField?.addEventListener("focus", function () {
+    marksField.value = "";
+});
+
+// Validate when user focuses on or leaves "Marks Obtained"
+marksField?.addEventListener("blur", validateMarks);
+marksField?.addEventListener("focus", validateMarks);
+
+function validateMarks() {
+    const max = parseInt(maxField.value.trim());
+    const obtained = parseInt(marksField.value.trim());
+
+    // Ensure max marks is entered and valid
+    if (isNaN(max)) {
+        alert("Please enter Maximum Marks first.");
+        maxField.focus();
+        marksField.value = "";
+        return;
+    }
+
+    if (max < 1 || max > 600) {
+        alert("Maximum Marks must be between 1 and 600.");
+        maxField.value = "";
+        maxField.focus();
+        marksField.value = "";
+        return;
+    }
+
+    // Only validate obtained if it's a number
+    if (!isNaN(obtained)) {
+        if (obtained < 0 || obtained > max) {
+            alert("Marks Obtained must be between 0 and Maximum Marks.");
+            marksField.value = "";
+            marksField.focus();
+        }
+    }
+}
+
+
+            let alphabetFields = ["student_name", "father_name", "mother_name", "place_of_birth", "mother_tongue", "nationality"];
+            alphabetFields.forEach(id => {
+                let element = document.getElementById(id);
+                if (element) element.addEventListener("input", restrictAlphabet);
+            });
+        
+            document.querySelector("form")?.addEventListener("submit", function(event) {
+                let requiredFields = document.querySelectorAll("input[required], select[required], textarea[required]");
+                let isValid = true;
+        
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.style.border = "2px solid red";
+                    } else {
+                        field.style.border = "2px solid #ccc";
+                    }
+                });
+        
+                if (!isValid) {
+                    alert("Please fill out all required fields marked with *");
+                    event.preventDefault();
+                }
+            });
+
+            document.querySelectorAll("input[required], select[required], textarea[required]").forEach(field => {
+                field.addEventListener("blur", function () {
+                    if (!this.value.trim()) {
+                        this.style.border = "2px solid red";
+                    } else {
+                        this.style.border = "1px solid #ccc";
+                    }
+                });
+            });
+        });
+        </script>
+</body>
+</html>

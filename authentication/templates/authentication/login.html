@@ -1,0 +1,271 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        /* Full Page Gradient Background */
+        body {
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            background: url("{% static 'images/fullschool.jpg' %}") center/cover no-repeat;
+            align-items: center;
+           
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* Glassmorphism Login Card */
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h2 {
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            color: #f8f8f8;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Input Fields */
+        .input-box {
+            position: relative;
+            width: 100%;
+            margin: 12px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            transition: 0.3s;
+            text-align: center;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        input:focus {
+            border: 2px solid #00c6ff;
+            box-shadow: 0 0 15px rgba(0, 198, 255, 0.5);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Eye Icon for Password */
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 18px;
+        }
+
+        .toggle-password:hover {
+            color: #00c6ff;
+        }
+
+        /* Neon Glow Button */
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: white;
+            transition: 0.3s ease-in-out;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background: linear-gradient(to right, #0072ff, #00c6ff);
+        }
+
+        /* Forgot Password */
+        .forgot-password {
+            display: block;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+            color: #00c6ff;
+        }
+
+        /* Error Message */
+        .error {
+            color:  #e61a39;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+/* Style for the back button */
+.search-button {
+    display: inline-block;
+    padding: 12px 20px;
+    background-color: #f6d477de; /* Different background color (Orange-Red) */
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    margin-top: 20px;
+    font-weight: bold;
+    transition: background 0.3s ease;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.search-button:hover {
+    background-color: #e61a39; /* Darker shade on hover */
+}
+    </style>
+   
+</head>
+<body>
+    <div class="container">
+        <h2>Admin Login</h2>
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="error">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    
+    {% if lockout %}
+    <div id="lockout-timer" data-expiry="{{ lockout_expiry }}">
+        <p>{{ lockout_message }} <span id="countdown"></span></p>
+    </div>
+    {% endif %}
+    
+
+   
+
+        <form method="POST" autocomplete="off" id="loginForm" {% if lockout %}style="display: none;"{% endif %}>
+            {% csrf_token %}
+
+            <!-- Fake Fields to Fool Autofill -->
+            <input type="text" name="fakeuser" style="display: none;">
+            <input type="password" name="fakepass" style="display: none;">
+
+            <!-- Username Field -->
+            <div class="input-box">
+                <input type="text" name="username" id="username" placeholder="Username" required autocomplete="new-username">
+            </div>
+
+            <!-- Password Field with Eye Icon -->
+            <!-- Password Field with Font Awesome Eye Icon -->
+<div class="input-box">
+    <input type="password" name="password" id="password" placeholder="Password" required autocomplete="new-password">
+    <i class="fa fa-eye-slash toggle-password" id="togglePassword"></i>
+</div>
+
+            
+           
+            <!-- Disable the button if locked -->
+    <button type="submit" id="login-btn" {% if locked %}disabled{% endif %}>Login</button>
+        </form>
+
+        <a href="{% url 'reset_password' %}" class="forgot-password">Forgot Password?</a>
+
+        <a href="{% url 'home' %}" class="search-button">⬅ Back To Home</a>
+    </div>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Toggle password visibility
+            const toggleBtn = document.getElementById("togglePassword");
+            const passwordField = document.getElementById("password");
+            if (toggleBtn && passwordField) {
+                toggleBtn.addEventListener("click", function () {
+                    if (passwordField.type === "password") {
+                        passwordField.type = "text";
+                        this.classList.remove("fa-eye-slash");
+                        this.classList.add("fa-eye");
+                    } else {
+                        passwordField.type = "password";
+                        this.classList.remove("fa-eye");
+                        this.classList.add("fa-eye-slash");
+                    }
+                });
+            }
+    
+            const lockoutElem = document.getElementById("lockout-timer");
+    const countdownElem = document.getElementById("countdown");
+    const loginForm = document.getElementById("loginForm");
+
+    if (lockoutElem) {
+        const expiryStr = lockoutElem.getAttribute("data-expiry");
+        const lockoutExpiry = new Date(expiryStr).getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const remaining = lockoutExpiry - now;
+
+            if (remaining <= 0) {
+                countdownElem.textContent = "0s";
+                setTimeout(() => window.location.reload(), 1000);  // 🔁 Auto-refresh
+            } else {
+                const seconds = Math.ceil(remaining / 1000);
+                countdownElem.textContent = `${seconds}s`;
+                if (loginForm) loginForm.style.display = "none";
+            }
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    }
+    });
+    </script>
+    
+
+
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Form Preview</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            text-align: center;
+        }
+        .container {
+            width: 60%;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: left;
+            position: relative;
+        }
+        h1, h2 {
+            text-align: center;
+        }
+.details p {
+    margin: 5px 0;
+    font-size: 16px;
+    word-wrap: break-word;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+        .photo-container {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+            border: 2px solid #000;
+            padding: 5px;
+            background: #fff;
+        }
+        .photo-container img {
+            width: 120px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        /* Logo and Heading Container */
+.logo-heading {
+    display: flex;
+    align-items: center; /* Align logo and heading */
+    gap: 1px; /* Reduce gap between logo & heading */
+    transition: all 0.3s ease-in-out;
+}
+
+/* Logo Styling */
+.logo-heading img {
+    max-height: 70px; /* Smaller default logo size */
+    width: auto;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Heading Styling */
+.logo-heading h1 {
+    text-align: center;
+    color: #002855; /* Deep Navy Blue */
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: bold;
+    font-size: 27px;
+    margin-bottom: 10px;
+    display: block;
+    width: 100%;
+}
+        .buttons {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .print-btn {
+            background-color: #007bff;
+            color: white;
+        }
+        .edit-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        .submit-btn {
+            background-color: green;
+            color: white;
+        }
+        @media print {
+        .buttons {
+            display: none;
+        }
+    }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="logo-heading">
+            <img src="{% static 'images/logo1.png' %}" alt="logo">
+            <h1>BALAYESU VIDYALAYA GROUP OF INSTITUTIONS</h1>
+        </div>
+        <h2>ADMISSION FORM</h2>
+
+        <div class="details">
+            <h2>Application Details</h2>
+            <p><strong>Class Applied:</strong> {{ form_data.standard }}</p>
+            <p><strong>Category:</strong> {{ form_data.applied_category }}</p>
+
+{% if form_data.student_photo %}
+    <div class="photo-container">
+        <img src="{{ form_data.student_photo }}" alt="Student Photo" >
+    </div>
+{% else %}
+    <p>No Photo Uploaded</p>
+{% endif %}
+            <h2>Personal Details</h2>
+            <p><strong>Student Name:</strong> {{ form_data.student_name }}</p>
+            <p><strong>Date of Birth:</strong> {{ form_data.dob }}</p>
+            <p><strong>Place of Birth:</strong> {{ form_data.place_of_birth }}</p>
+            <p><strong>Gender:</strong> {{ form_data.gender }}</p>
+            <p><strong>Blood Group:</strong> {{ form_data.blood_group }}</p>
+            <p><strong>Mother Tongue:</strong> {{ form_data.mother_tongue }}</p>
+            <p><strong>Nationality:</strong> {{ form_data.nationality }}</p>
+            <p><strong>Religion:</strong> {{ form_data.religion }}</p>
+            <p><strong>Previous School:</strong> {{ form_data.previous_school }}</p>
+            <p><strong>Grade in Previous Exam:</strong> {{ form_data.grade }}</p>
+            <p><strong>Max Marks:</strong> {{ form_data.max_marks }}</p>
+            <p><strong>Total Marks Obtained:</strong> {{ form_data.marks }}</p>
+
+            <h2>Family Details</h2>
+            <p><strong>Father's Name:</strong> {{ form_data.father_name }}</p>
+            <p><strong>Father's Email:</strong> {{ form_data.father_email }}</p>
+            <p><strong>Father's Mobile No:</strong> {{ form_data.father_mobile }}</p>
+            <p><strong>Father's Office Address:</strong> {{ form_data.father_office }}</p>
+            <p><strong>Mother's Name:</strong> {{ form_data.mother_name }}</p>
+            <p><strong>Mother's Email:</strong> {{ form_data.mother_email }}</p>
+            <p><strong>Mother's Mobile No:</strong> {{ form_data.mother_mobile }}</p>
+            <p><strong>Mother's Office Address:</strong> {{ form_data.mother_office }}</p>
+            <p><strong>Residential Address:</strong> {{ form_data.residential_address }}</p>
+
+            <h2>Declaration</h2>
+            <p><strong>I agree to submit all the necessary documents to complete the Admission Process.</strong></p>
+        </div>
+
+        <div class="buttons">
+            <button class="print-btn" onclick="window.print()">Print</button>
+            <button class="download-btn" onclick="window.location.href='/generate_pdf/'">Download PDF</button>
+            <button class="edit-btn" onclick="history.back()">Edit</button>
+            <form id="submitForm" action="{% url 'final_submit' %}" method="post">
+                {% csrf_token %}
+                <button class="submit-btn" type="submit" onclick="return showAlert(event)">Final Submit</button>
+            </form>
+        </div></div>
+            <script>
+                 function showAlert(event) {
+        event.preventDefault(); // Stop form submission
+
+        let userConfirmed = confirm("Are you sure you want to submit the application?");
+
+        if (userConfirmed) {
+            alert("Application Submitted Successfully!");
+
+            // Submit the form
+            document.getElementById("submitForm").submit();
+
+            // Redirect to home after a short delay
+            setTimeout(function () {
+                window.location.href = "{% url 'home' %}"; 
+            }, 500); // Delay to allow form submission before redirect
+        }
+    }
+            </script>
+            
+
+</body>
+</html>

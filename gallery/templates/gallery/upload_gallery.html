@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Gallery - Admin Panel</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            height: 100vh;
+            margin: 2%;
+         
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: #333;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        h3{
+            text-align: center;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+            border-bottom: 2px solid #60341f;
+            padding-bottom: 10px;
+        }
+
+        .nav-link {
+            background-color: #8a3913;
+            color: #fff;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .nav-link:hover {
+            background-color: #54321c;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            background-color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .panel {
+            background-color: #f5f5f5;
+            border: 2px solid #562c19;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            width: 400px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            text-align: left;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #8a3913;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 94%;
+        }
+
+        .btn {
+            display: block;
+            background-color: #281d55;
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #a06b18;
+        }
+
+        .uploaded-images {
+            margin-top: 30px;
+            width: 100%;
+            text-align: center;
+        }
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4 columns per row */
+    gap: 20px; /* Space between cards */
+    justify-content: center;
+    width: 100%;
+    margin-top: 20px;
+}
+
+
+.card {
+    height: 320px; /* Increase height slightly */
+    width: 100%;
+    max-width: 250px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden; /* Remove this if it causes the button to be cut off */
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    background: #fff;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Ensures space for delete button */
+}
+
+.card img {
+    width: 100%;
+    height: 200px; /* Ensure consistent size */
+    object-fit: cover; /* Crop image instead of stretching */
+}
+
+.card-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Center caption */
+    align-items: center;
+    height: 100px; /* Ensure enough space for button */
+}
+
+
+        .card-text {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+.btn-danger {
+    background-color: #d9534f;
+    color: white;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 10px; /* Add space between text and button */
+    width: 100%; /* Ensure button is visible */
+}
+
+.btn-danger:hover {
+    background-color: #c9302c;
+}
+
+
+.back-link {
+    position: fixed;  /* Fixed position to stay in place while scrolling */
+    bottom: 88%;     /* Position the link 20px from the bottom */
+    left: 1%;      /* Position the link 20px from the right */
+    font-size: 18px;  /* Adjust the font size */
+    color: white;   /* Set the link color to blue */
+    text-decoration: none;  /* Remove the underline by default */
+    background-color: #24b694;
+    font-weight: bold;  /* Make the text bold */
+    padding: 10px 15px;  /* Add padding around the link */
+    border-radius: 5px;  /* Round the corners of the link */
+    transition: all 0.3s ease;  /* Smooth transition for hover effect */
+}
+
+.back-link:hover {
+    color: white;      /* Change text color on hover */
+    background-color:#2c5d75;  /* Set background color to blue on hover */
+    text-decoration: underline;  /* Add underline on hover */
+}
+
+.back-link:focus {
+    outline: none;  /* Remove outline when clicked */
+}
+
+.success-msg {
+        
+        color: #5cf780;
+        visibility:visible;
+        margin: 10px auto;
+        width:50%;
+}
+.error-msg {
+    color: #721c24; /* Dark red text */
+    padding: 10px;
+    margin-bottom: 10px;
+}
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        display: none;
+    }
+}
+#message-container {
+    width: 50%;
+    margin: 10px auto; /* Center the messages */
+    text-align: center;
+}
+.hidden {
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+}
+    </style>
+</head>
+<body>
+
+    
+    <!-- Main Content -->
+    <div class="content">
+
+        <div class="container">
+            <a href="{% url 'admin_dashboard' %}" class="back-link">Back to home</a>
+
+            <h2>Upload Image to Gallery</h2>
+            <!-- Upload Form -->
+            <div class="panel">
+               
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <label for="image">Select Image:</label>
+                    <input type="file" id="image" name="image" accept="image/*" required>
+
+                    <label for="caption">Caption:</label>
+                    <input type="text" id="caption" name="caption" placeholder="Enter image caption" required>
+
+                    <button type="submit" class="btn">Upload</button>
+
+            
+                </form>
+                
+            </div>
+            {% if messages %}
+            <div id="message-container">
+                {% for message in messages %}
+                    <div class="message-box {% if message.tags == 'success' %}success-msg{% else %}error-msg{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+
+            <a href="{% url 'view_gallery' %}" class="btn">View Gallery</a>
+
+
+            <!-- Uploaded Images Section -->
+            <div class="uploaded-images">
+                <h2>Uploaded Images</h2>
+                <div class="row">
+                    {% for image in images %}
+                    <div class="card">
+                        <img src="{{ image.image.url }}" alt="{{ image.caption }}">
+                        <div class="card-body">
+                            <p class="card-text">{{ image.caption }}</p>
+                            <form action="{% url 'delete_image' image.id %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-danger">Delete</button>
+                               
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p>No images uploaded yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(function () {
+            var messageBoxes = document.querySelectorAll('.message-box');
+            messageBoxes.forEach(function (box) {
+                box.style.transition = "opacity 0.5s ease-in-out"; // Smooth fade-out
+                box.style.opacity = "0"; 
+
+                // After fade-out animation, hide completely
+                setTimeout(() => box.style.display = "none", 500);
+            });
+        }, 3000); // 3 seconds timer
+    });
+    </script>
+</body>
+</html>

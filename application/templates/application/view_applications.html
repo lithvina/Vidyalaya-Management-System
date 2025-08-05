@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Submitted Applications</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            text-align: center;
+            margin: 20px;
+        }
+        .container {
+            max-height: 500px;
+            width: 98%;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .search-input {
+            padding: 10px;
+            width: 300px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .search-button {
+            padding: 10px;
+            font-size: 16px;
+            background-color: #284180;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .clear-button {
+        padding: 10px;
+        font-size: 16px;
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+        border-radius: 5px;
+        margin-left: 10px;
+    }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            white-space: nowrap;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #284180;
+            color: white;
+        }
+        tr.selected {
+                    background-color: #ffe6e6;
+        }
+
+.messages{
+    list-style: none;
+    padding: 0;
+    margin: 10px auto;
+    max-width: 500px;
+    background-color: #dc3545; 
+    color: white;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+
+        .photo {
+            width: 80px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .status-pending { color: #ff9800; font-weight: bold; }
+        .status-selected { color: #28a745; font-weight: bold; }
+        .status-rejected { color: #dc3545; font-weight: bold; }
+        .action-buttons {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            color: white;
+            width: 100%;
+        }
+        .select-btn { background-color: #28a745; }
+        .reject-btn { background-color: #dc3545; }
+.back-link {
+    position: fixed;  /* Fixed position to stay in place while scrolling */
+    bottom: 88%;     /* Position the link 20px from the bottom */
+    left: 1%;      /* Position the link 20px from the right */
+    font-size: 18px;  /* Adjust the font size */
+    color: white;   /* Set the link color to blue */
+    text-decoration: none;  /* Remove the underline by default */
+    background-color: #284180;
+    font-weight: bold;  /* Make the text bold */
+    padding: 10px 15px;  /* Add padding around the link */
+    border-radius: 5px;  /* Round the corners of the link */
+    transition: all 0.3s ease;  /* Smooth transition for hover effect */
+}
+
+.back-link:hover {
+    color: white;      /* Change text color on hover */
+    background-color:#2c5d75;  /* Set background color to blue on hover */
+    text-decoration: underline;  /* Add underline on hover */
+}
+
+.back-link:focus {
+    outline: none;  /* Remove outline when clicked */
+}
+    </style>
+</head>
+<body>
+
+    <a href="{% url 'admin_dashboard' %}" class="back-link">Back to Home</a>
+            <h1>Submitted Applications</h1>
+
+            <div class="search-container">
+                <form method="GET" style="margin-bottom: 15px;">
+                    <input type="text" name="q" class="search-input" placeholder="Search by Name,Class,Religion,Status, etc." value="{{ query }}">
+                    <button type="submit" class="search-button">Search</button>
+                    {% if query %}
+                        <a href="{% url 'view_applications' %}" class="clear-button">Clear</a>
+                    {% endif %}
+                </form>
+            </div>
+            {% if messages %}
+                <ul class="messages" id="messages">
+                    {% for message in messages %}
+                        <li class="{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        <div class="container">
+        
+        {% if applications %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Date of Birth</th>
+                        <th>Place of Birth</th>
+                        <th>Gender</th>
+                        <th>Blood Group</th>
+                        <th>Mother Tongue</th>
+                        <th>Nationality</th>
+                        <th>Religion</th>
+                        <th>Previous School</th>
+                        <th>Grade</th>
+                        <th>Max Marks</th>
+                        <th>Total Marks Obtained</th>
+                        <th>Father's Name</th>
+                        <th>Father's Email</th>
+                        <th>Father's Mobile No</th>
+                        <th>Father's Office Address</th>
+                        <th>Mother's Name</th>
+                        <th>Mother's Email</th>
+                        <th>Mother's Mobile No</th>
+                        <th>Mother's Office Address</th>
+                        <th>Residential Address</th>
+                        <th>Class Applied</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications %}
+                    <tr onclick="toggleRowSelection(this)" data-id="{{ application.id }}">
+                        <td>
+                            <a href="{% url 'admin_preview' application.id %}" style="text-decoration: none; color: #007bff;">
+                                {{ application.student_name }}
+                            </a>
+                        </td>                        
+                        <td>{{ application.dob }}</td>
+                        <td>{{ application.place_of_birth }}</td>
+                        <td>{{ application.gender }}</td>
+                        <td>{{ application.blood_group }}</td>
+                        <td>{{ application.mother_tongue }}</td>
+                        <td>{{ application.nationality }}</td>
+                        <td>{{ application.religion }}</td>
+                        <td>{{ application.previous_school }}</td>
+                        <td>{{ application.grade }}</td>
+                        <td>{{application.max_marks}}</td>
+                        <td>{{ application.marks }}</td>
+                        <td>{{ application.father_name }}</td>
+                        <td>{{ application.father_email }}</td>
+                        <td>{{ application.father_mobile }}</td>
+                        <td>{{ application.father_office }}</td>
+                        <td>{{ application.mother_name }}</td>
+                        <td>{{ application.mother_email }}</td>
+                        <td>{{ application.mother_mobile }}</td>
+                        <td>{{ application.mother_office }}</td>
+                        <td>{{ application.residential_address }}</td>
+                        <td>{{ application.standard }}</td>
+                        <td>{{ application.applied_category }}</td>
+                        <td>
+                            <span class="status {{ application.status|lower }}">
+                                {{ application.status|title }}
+                            </span>
+                        </td>
+                        <td class="action-buttons">
+                            {% if application.status == "pending" %}
+                                <form action="{% url 'manage_applications' application.id 'selected' %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn select-btn">Select</button>
+                                </form>
+                                <form action="{% url 'manage_applications' application.id 'rejected' %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn reject-btn">Reject</button>
+                                </form>
+                            {% else %}
+                                <form action="{% url 'edit_application' application.id %}" method="get">
+                                    <button type="submit" class="btn edit-btn" style="background-color: #ffc107; color: black;">Edit</button>
+                                </form>
+                            {% endif %}
+                        </td>                        
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+        <p>No applications found.</p>
+        {% endif %}
+        </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+        <a href="{% url 'export_applications_csv' 'Selected' %}" class="search-button" style="background-color: #28a745;">Export Selected (CSV)</a>
+        <a href="{% url 'export_applications_csv' 'Rejected' %}" class="search-button" style="background-color: #dc3545;">Export Rejected (CSV)</a>
+        <a href="{% url 'export_all_applications_csv' %}" class="search-button" style="background-color: #007bff;">Export All (CSV)</a>
+    </div>
+
+    <form id="bulkDeleteForm" method="POST" action="{% url 'delete_applications' %}" onsubmit="return confirmBulkDelete()">
+        {% csrf_token %}
+        <input type="hidden" name="application_ids" id="bulk-delete-ids">
+        <button type="submit" class="search-button" style="background-color: #6c757d; margin-top: 10px;">Delete Applications</button>
+    </form>
+    
+    <script>
+        const selectedIds = new Set();
+    
+        function toggleRowSelection(row) {
+            const id = row.dataset.id;
+            row.classList.toggle("selected");
+            if (selectedIds.has(id)) {
+                selectedIds.delete(id);
+            } else {
+                selectedIds.add(id);
+            }
+        }
+    
+        function confirmBulkDelete() {
+            if (selectedIds.size === 0) {
+                alert("Please select at least one application to delete.");
+                return false;
+            }
+    
+            const confirmMsg = `Are you sure you want to delete ${selectedIds.size} selected application(s)?`;
+            if (!confirm(confirmMsg)) return false;
+    
+            document.getElementById("bulk-delete-ids").value = Array.from(selectedIds).join(",");
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(() => {
+                const msg = document.getElementById('messages');
+                if (msg) msg.style.display = 'none';
+            }, 3000);
+       });
+    </script> 
+</body>
+</html>

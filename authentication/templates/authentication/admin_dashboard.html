@@ -1,0 +1,393 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Add a watermark background to the Django admin */
+body:before {
+    content: "";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    margin-top: 25px;
+    width: 700px;  /* Adjust the size */
+    height: 850px; /* Adjust the size */
+    background: url("/static/images/logo1.png") no-repeat center;
+    background-size: contain;
+    opacity: 0.3; /* Adjust transparency */
+    transform: translate(-50%, -50%);
+    z-index: -1;
+}
+
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2c5d75, #1f3e52);
+            color: white;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+        .header-text {
+            font-size: 30px; /* Adjust the font size of the header text */
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, #24b694, #1a7a67);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            margin-top: 5px;
+            padding-top: 55px;
+            box-shadow: 4px 0 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .sidebar h3 {
+            text-align: center;
+            margin-bottom: 3px;
+          
+        }
+
+        .sidebar a {
+            color: rgb(255, 255, 255);
+            padding: 13px;
+            display: block;
+            text-decoration: none;
+            font-size: 15px;
+            text-align: center;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        .sidebar a:hover {
+            background: linear-gradient(135deg, #2c5d75, #1f3e52);
+        }
+
+        /* Sidebar Toggle */
+        .sidebar.closed {
+            width: 0;
+            overflow: hidden;
+        }
+
+        /* Toggle Button in Header */
+        .toggle-btn {
+            position: absolute;
+            left: 5px;
+            background: transparent;
+            color: white;
+            border: none;
+            font-size: 25px;
+            cursor: pointer;
+            padding: 10px;
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Main Content */
+        .content {
+            margin-left: 270px;
+            padding: 100px 20px 20px;
+            width: calc(100% - 270px);
+            transition: margin-left 0.3s ease-in-out;
+        }
+
+        .content.full-width {
+            margin-left: 20px;
+            width: 100%;
+        }
+
+        /* Dashboard Cards */
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .card {
+            width: 250px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        .card-container .card {
+    color: #2c5d75;  /* Color for the icon */
+    font-size: 20px;  /* Adjust the icon size */
+}
+
+        .card:hover {
+            transform: scale(1.05);
+            background: #f0f0f0;
+        }
+
+        .card a {
+            text-decoration: none;
+            font-size: 18px;
+            color: #2c5d75;
+            font-weight: bold;
+        }
+        .logo-heading {
+    display: flex;
+    align-items: center; /* Align logo and heading */
+    gap: 4px; /* Reduce gap between logo & heading */
+    transition: all 0.3s ease-in-out;
+}
+
+/* Logo Styling */
+.logo-heading img {
+    max-height: 45px; /* Smaller default logo size */
+    width: auto;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Heading Styling */
+.logo-heading h1 {
+    font-size: 24px; /* Smaller initial heading size */
+    margin: 0;
+    color:white;
+    padding: 0;
+    white-space: nowrap;
+    transition: all 0.3s ease-in-out;
+}
+
+    </style>
+
+    <script>
+        function toggleSidebar() {
+            let sidebar = document.querySelector(".sidebar");
+            let content = document.querySelector(".content");
+
+            sidebar.classList.toggle("closed");
+            content.classList.toggle("full-width");
+        }
+
+        function loadPage(url) {
+            let contentDiv = document.querySelector(".content");
+
+            // Show loading text while fetching
+            contentDiv.innerHTML = "<p style='text-align:center;'>Loading...</p>";
+
+            // Fetch the content from the given URL
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Page not found");
+                    }
+                    return response.text();
+                })
+                .then(html => {
+                    contentDiv.innerHTML = html; // Replace content with loaded page
+                })
+                .catch(error => {
+                    contentDiv.innerHTML = "<p style='text-align:center; color:red;'>Error loading page.</p>";
+                    console.error("Error fetching page:", error);
+                });
+        }
+
+        function loadDashboard() {
+            let contentDiv = document.querySelector(".content");
+
+            // Reset the content to the default dashboard view
+            contentDiv.innerHTML = `
+                <div class="card-container">
+                    <div class="card" onclick="loadPage('/question/')">
+                        <i class="fas fa-book"></i> Question Papers
+                    </div>
+                    <div class="card" onclick="loadPage('/announcements/')">
+                        <i class="fas fa-bullhorn"></i> Announcements
+                    </div>
+                    <div class="card" onclick="loadPage('/gallery/')">
+                        <i class="fas fa-images"></i> Gallery
+                    </div>
+                    <div class="card" onclick="loadPage('/grievances/')">
+                        <i class="fas fa-pencil-alt"></i> Grievances
+                    </div>
+                    <div class="card" onclick="loadPage('/calendar/')">
+                        <i class="fas fa-calendar-alt"></i> Calendar
+                    </div>
+                    <div class="card" onclick="loadPage('/student_details/')">
+                        <i class="fas fa-graduation-cap"></i> Student Details
+                    </div>
+                    <div class="card" onclick="loadPage('/application/')">
+                        <i class="fas fa-folder-open"></i> Applications
+                    </div>
+                    <div class="card" onclick="loadPage('/authentication/change_password/')">
+                        <i class="fas fa-key"></i> Change Password
+                    </div>
+                </div>
+            `;
+        }
+        const sessionTimeout = 15 * 60 * 1000;
+        const warningBefore = 10000; // 10 seconds
+        const warningTime = sessionTimeout - warningBefore;
+        let logoutTimer;
+
+    function stayLoggedIn() {
+        document.getElementById('logout-warning').style.display = 'none';
+        fetch('/keep-alive/', { method: 'GET' });
+        clearTimeout(logoutTimer); // cancel auto-logout
+        startSessionTimers();      // restart timers
+    }
+
+    function startSessionTimers() {
+        // Show warning
+        setTimeout(() => {
+            document.getElementById('logout-warning').style.display = 'block';
+            startCountdown(); // visual 10 sec countdown
+
+            // Set forced logout in 10 seconds
+            logoutTimer = setTimeout(() => {
+                window.location.href = "/logout/";
+            }, warningBefore);
+        }, warningTime);
+    }
+
+    function startCountdown() {
+        let secondsLeft = 10;
+        const countdownElement = document.getElementById('countdown');
+        const countdownInterval = setInterval(() => {
+            secondsLeft--;
+            countdownElement.textContent = secondsLeft;
+            if (secondsLeft <= 0) clearInterval(countdownInterval);
+        }, 1000);
+    }
+
+    // Start the timers when the page loads
+    window.onload = startSessionTimers;
+
+
+    </script>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+        <span class="header-text">  <div class="logo-heading">
+           
+            <img src="{% static 'images/logo1.png' %}" alt="logo">
+            
+            <h1>BALAYESU VIDYALAYA GROUP OF INSTITUTIONS</h1>
+        </div></span>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h3>Admin Panel</h3>
+        <a href="javascript:void(0);" onclick="loadDashboard()">
+            <i class="fas fa-home"></i> Home
+        </a>
+        <a href="javascript:void(0);" onclick="loadPage('/question/')">
+            <i class="fas fa-book"></i> Question Papers
+        </a>
+        <a href="javascript:void(0);" onclick="loadPage('/announcements/')">
+            <i class="fas fa-bullhorn"></i> Announcements
+        </a>
+        <a href="javascript:void(0);" onclick="loadPage('/gallery/')">
+            <i class="fas fa-images"></i> Gallery
+        </a>
+        <a href="{% url 'view_grievances' %}">
+
+            <i class="fas fa-pencil-alt"></i> Grievances
+        </a>
+        <a href="{% url 'admin_calendar' %}">
+            <i class="fas fa-calendar-alt"></i> Calendar
+        </a>
+        <a href="javascript:void(0);" onclick="loadPage('/student_details/')">
+            <i class="fas fa-graduation-cap"></i> Student Details
+        </a>
+        <a href="{% url 'view_applications'%}">
+            <i class="fas fa-folder-open"></i> Applications
+        </a>
+        <a href="{% url 'change_password'%}">
+            <i class="fas fa-key"></i> Change Password
+        </a>
+
+    
+            <a href="{% url 'home' %}">
+                <i class="fas fa-home"></i> Go to Homepage
+            </a>
+            <a href="{% url 'login' %}" style="color: red;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+         
+       
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+        <div class="card-container">
+            <div class="card"> <a href="{% url 'dashboard' %}">
+                <i class="fas fa-book"></i> Question Paper</a>
+            </div>
+            <div class="card"> <a href="{% url 'admin_announcements' %}">
+                <i class="fas fa-bullhorn"></i> Announcements </a>
+            </div>
+            <div class="card"> <a href="{% url 'upload_gallery' %}">
+                <i class="fas fa-images"></i> Gallery </a>
+            </div>
+            <div class="card"><a href="{% url 'view_grievances' %}">   
+                <i class="fas fa-pencil-alt"></i> Grievances</a>
+            </div>
+            <div class="card"> <a href="{% url 'admin_calendar' %}">
+                <i class="fas fa-calendar-alt"></i> Calendar</a>
+            </div>
+            <div class="card"> <a href="{% url 'upload_details' %}">
+                <i class="fas fa-graduation-cap"></i>Student Details</a>
+            </div>
+            <div class="card"><a href="{% url 'view_applications'%}">
+                <i class="fas fa-folder-open"></i> Applications</a>
+            </div>
+            <div class="card">
+                <a href="{% url 'change_password'%}">
+                    <i class="fas fa-key"></i> Change Password
+                </a>
+            </div>
+
+            <div class="card">
+                <a href="{% url 'home' %}">
+                    <i class="fas fa-home"></i> Go to Homepage
+                </a>
+            </div>
+        </div>
+    </div>
+
+     <!-- Logout Warning Popup -->
+     <div id="logout-warning" style="display:none; position: fixed; top: 30%; left: 35%; background: white; border: 2px solid #ccc; padding: 20px; z-index: 9999; box-shadow: 0 0 10px gray; border-radius: 10px;">
+        <p> You will be logged out in <span id="countdown">10</span> seconds.<br>Click "Stay Logged In" to remain logged in.</p>
+        <button onclick="stayLoggedIn()">Stay Logged In</button>
+      </div>
+
+
+
+</body>
+</html>

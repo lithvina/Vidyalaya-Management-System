@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Application Form PDF</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fff;
+            width: 100%;
+            padding: 10px;
+            margin: 0;
+            font-size: 12px;
+        }
+        .container {
+            width: 90%;
+            max-width: 700px;
+            margin: auto;
+            padding: 10px;
+        }
+        h1, h2 {
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        .details p {
+            margin: 2px 0;
+            font-size: 12px;
+        }
+        .photo-container {
+            text-align: right;
+            margin-bottom: 10px;
+        }
+        .photo-container img {
+            width: 100px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #000;
+        }
+        strong {
+            display: inline-block;
+            width: 160px; /* Reduced width for better fitting */
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>BALAYESU VIDYALAYA GROUP OF INSTITUTIONS</h1>
+        <h2>APPLICATION FORM</h2>
+
+
+        <h2>Application Details</h2>
+        <p><strong>Class Applied:</strong> {{ form_data.standard }}</p>
+        <p><strong>Category:</strong> {{ form_data.applied_category }}</p>
+
+        <h2>Personal Details</h2>
+        <p><strong>Name:</strong> {{ form_data.student_name }}</p>
+        <p><strong>Date of Birth:</strong> {{ form_data.dob }}</p>
+        <p><strong>Place of Birth:</strong> {{ form_data.place_of_birth }}</p>
+        <p><strong>Gender:</strong> {{ form_data.gender }}</p>
+        <p><strong>Blood Group:</strong> {{ form_data.blood_group }}</p>
+        <p><strong>Mother Tongue:</strong> {{ form_data.mother_tongue }}</p>
+        <p><strong>Nationality:</strong> {{ form_data.nationality }}</p>
+        <p><strong>Religion:</strong> {{ form_data.religion }}</p>
+        <p><strong>Previous School:</strong> {{ form_data.previous_school }}</p>
+        <p><strong>Grade:</strong> {{ form_data.grade }}</p>
+        <p><strong>Max Marks:</strong> {{ form_data.max_marks }}</p>
+        <p><strong>Total Marks Obtained:</strong> {{ form_data.marks }}</p>
+
+        <h2>Family Details</h2>
+        <p><strong>Father's Name:</strong> {{ form_data.father_name }}</p>
+        <p><strong>Father's Email:</strong> {{ form_data.father_email }}</p>
+        <p><strong>Father's Mobile:</strong> {{ form_data.father_mobile }}</p>
+        <p><strong>Mother's Name:</strong> {{ form_data.mother_name }}</p>
+        <p><strong>Mother's Email:</strong> {{ form_data.mother_email}}</p>
+        <p><strong>Mother's Mobile:</strong> {{ form_data.mother_mobile }}</p>
+        <p><strong>Residential Address:</strong> {{ form_data.residential_address }}</p>
+
+        <h2>Declaration</h2>
+        <p><strong>Agreement:</strong> {% if form_data.declaration %} Yes {% else %} No {% endif %}</p>
+    </div>
+
+</body>
+</html>

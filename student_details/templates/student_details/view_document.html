@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Document</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: black; text-align: center; padding: 20px; }
+        .btn {
+            display: inline-block;
+            margin: 15px;
+            padding: 10px 20px;
+            background-color: #135c8a;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background-color: #0e3c5a;
+        }
+        .doc-preview {
+            max-width: 90%;
+            max-height: 80vh;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Preview - {{ doc_type|title }}</h2>
+
+    {% if document.url|lower|slice:"-4:" == ".pdf" %}
+
+        <iframe src="{{ document_url }}" width="90%" height="600px" class="doc-preview"></iframe>
+    {% else %}
+        <img src="{{ document_url }}" alt="Document" class="doc-preview">
+    {% endif %}
+
+    <div>
+        <a href="{{ document_url }}" download class="btn">Download</a>
+        <a href="{% url 'view_details' %}" class="btn">Back to Student Records</a>
+    </div>
+
+</body>
+</html>

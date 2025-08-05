@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Question Paper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        .container {
+            width: 35%;
+            margin: auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-top: 50px;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            text-align: left;
+            font-weight: bold;
+            margin: 10px 0 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .update-btn, .back-btn {
+            width: 40%;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .update-btn {
+            background-color: green;
+            color: white;
+        }
+
+        .update-btn:hover {
+            background-color: darkgreen;
+        }
+
+        .back-btn {
+            background-color: #c2c4c7;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    
+    <div class="container">
+    
+        <h2>Edit Question Paper</h2>
+    
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+        
+            <label for="title">Title:</label>
+            <input type="text" id="title" name="title" maxlength=15 value="{{ paper.title }}" required>
+        
+            <label for="subject">Subject:</label>
+            <select id="subject" name="subject" required>
+                <option value="Kannada" {% if paper.subject == "Kannada" %}selected{% endif %}>Kannada</option>
+                <option value="English" {% if paper.subject == "English" %}selected{% endif %}>English</option>
+                <option value="Maths" {% if paper.subject == "Maths" %}selected{% endif %}>Maths</option>
+                <option value="Social" {% if paper.subject == "Social" %}selected{% endif %}>Social</option>
+                <option value="Science" {% if paper.subject == "Science" %}selected{% endif %}>Science</option>
+                <option value="Hindi" {% if paper.subject == "Hindi" %}selected{% endif %}>Hindi</option>
+            </select>
+        <label for="year">Year:</label>
+<select id="year" name="year" required>
+    <option value="">Select</option>
+    {% for year in years %}
+        <option value="{{ year }}" {% if paper.year|stringformat:"s" == year|stringformat:"s" %}selected{% endif %}>{{ year }}</option>
+    {% endfor %}
+</select>
+
+{% if paper.pdf and not form.pdf.errors %}
+<p>Current PDF: <a href="{{ paper.pdf.url }}" target="_blank">{{ paper.pdf.name }}</a></p>
+{% elif form.pdf.errors %}
+<p style="color: red;">Invalid file selected. Current file remains unchanged.</p>
+{% endif %}
+
+
+        
+            <label for="pdf">Upload New PDF (Optional)</label>
+            <input type="file" name="{{ form.pdf.name }}" accept="application/pdf" id="id_pdf">
+            <small style="color: gray;">Uploading a new one will replace the current file.</small>
+            {% if form.pdf.errors %}
+            <div id="message-box" style="color: red; text-align: left; margin-top: -10px; margin-bottom: 10px;">
+                {% for error in form.pdf.errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+        
+            <div class="btn-container">
+                <button type="submit" class="update-btn">Update Paper</button>
+                <a href="{% url 'dashboard' %}" class="back-btn">Back to List</a>
+            </div>
+        </form>
+       
+
+        </div>
+    
+    
+    <script>
+      
+    // Hide success/info messages after 3 seconds
+    setTimeout(() => {
+        const msg = document.getElementById('message-box');
+        if (msg) msg.style.display = 'none';
+    }, 3000);
+
+
+    </script>
+    
+    </body>
+    
+</html>
+

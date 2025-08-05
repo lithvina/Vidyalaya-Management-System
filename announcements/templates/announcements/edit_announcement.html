@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Announcement</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            width: 30%;
+            margin: auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-top: 50px;
+        }
+
+
+        h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin: 10px 0 5px;
+            font-weight: bold;
+        }
+
+        textarea, input {
+            width: 94%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        input[type="file"] {
+            padding: 5px;
+        }
+
+        .file-preview {
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .button-row .btn {
+            flex: 1;
+            padding: 12px 0;
+            font-size: 13px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            border: none;
+            display: inline-block;
+        }
+
+        .update-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .update-btn:hover {
+            background-color: #45a049;
+        }
+
+        .back-btn {
+            background-color: #ccc;
+            color: #333;
+        }
+
+        .back-btn:hover {
+            background-color: #bbb;
+        }
+
+        .message-box {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .success-msg {
+            
+            color: #155724;
+        }
+
+        .error-msg {
+            
+            color: #721c24;
+        }
+
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Edit Announcement</h2>
+
+        <form method="POST" enctype="multipart/form-data" action="{% url 'edit_announcement' announcement.id %}">
+            {% csrf_token %}
+
+            <label>Content:</label>
+            <textarea name="content" rows="4">{{ announcement.content }}</textarea>
+
+            <label>Expiry Date:</label>
+            <input type="date" id="expiry_date" name="expiry_date" value="{{ announcement.expiry_date|date:'Y-m-d' }}">
+
+            {% if announcement.file %}
+                <div class="file-preview">
+                    <p>Current File: <a href="{{ announcement.file.url }}" target="_blank">View File</a></p>
+                </div>
+            {% endif %}
+
+            <label>Upload New File - Optional (PDF or Image):</label>
+            <input type="file" name="announcement_file">
+
+            <div class="button-row">
+                <button type="submit" class="btn update-btn">Update Announcement</button>
+                <a href="{% url 'admin_announcements' %}" class="btn back-btn">Back to List</a>
+            </div>
+            
+            
+        </form>
+        {% if messages %}
+        {% for message in messages %}
+            <div class="message-box {% if message.tags == 'success' %}success-msg{% else %}error-msg{% endif %}" id="message-box">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+        
+    </div>
+    <script>
+    setTimeout(function () {
+        var messageBox = document.getElementById('message-box');
+        if (messageBox) {
+            messageBox.style.visibility = "hidden"; // Hide instead of remove
+        }
+    }, 3000);
+
+    window.onload = function () {
+    const expiryInput = document.getElementById("expiry_date");
+    const today = new Date();
+    const sixMonthsLater = new Date();
+    sixMonthsLater.setMonth(today.getMonth() + 6);
+
+    // Handle month overflow (e.g., October + 6 = April next year)
+    if (sixMonthsLater.getMonth() < today.getMonth()) {
+        sixMonthsLater.setFullYear(today.getFullYear() + 1);
+    }
+
+    const formatDate = (date) => date.toISOString().split('T')[0];
+
+    expiryInput.setAttribute("min", formatDate(today));
+    expiryInput.setAttribute("max", formatDate(sixMonthsLater));
+};
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+{%load static%}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Student Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f7f3e9;  /* Soft Cream Background */
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background-color: #ffffff;
+            border: 3px solid  #2c5d75;  /* Golden Brown Border */
+            border-radius: 16px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            color:  #2c5d75;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin: 10px 0 5px;
+            font-weight: bold;
+            color: #333333;
+        }
+
+/* ✅ Use this class instead (used only after interaction) */
+.invalid-field {
+    border-color: red !important;
+}
+
+
+.error-message {
+    color: red;
+    font-size: 12px;
+    margin-top: -10px;
+    margin-bottom: 10px;
+}
+
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 2px solid  #2c5d75;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #333333;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color:  #2c5d75;
+            outline: none;
+            box-shadow: 0 0 5px rgba(189, 131, 30, 0.5);
+        }
+
+        button {
+            background-color: #2c5d75;
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #8a3913;
+        }
+        /* Logo and Heading Container */
+.logo-heading {
+    display: flex;
+    align-items: center; /* Align logo and heading */
+    gap: 4px; /* Reduce gap between logo & heading */
+    transition: all 0.3s ease-in-out;
+}
+/* Logo Styling */
+.logo-heading img {
+    max-height: 55px; /* Smaller default logo size */
+    width: auto;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Heading Styling */
+.logo-heading h1 {
+    font-size: 24px; /* Smaller initial heading size */
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+    transition: all 0.3s ease-in-out;
+}
+.success-msg {
+    background-color: #e1f3e8;
+    color: #2c5d75;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.error-msg {
+    background-color: #fddede;
+    color: #a94442;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+.back-link {
+    position: fixed;  /* Fixed position to stay in place while scrolling */
+    bottom: 88%;     /* Position the link 20px from the bottom */
+    left: 1%;      /* Position the link 20px from the right */
+    font-size: 18px;  /* Adjust the font size */
+    color: white;   /* Set the link color to blue */
+    text-decoration: none;  /* Remove the underline by default */
+    background-color: #24b694;
+    font-weight: bold;  /* Make the text bold */
+    padding: 10px 15px;  /* Add padding around the link */
+    border-radius: 5px;  /* Round the corners of the link */
+    transition: all 0.3s ease;  /* Smooth transition for hover effect */
+}
+
+.back-link:hover {
+    color: white;      /* Change text color on hover */
+    background-color:#2c5d75;  /* Set background color to blue on hover */
+    text-decoration: underline;  /* Add underline on hover */
+}
+
+.back-link:focus {
+    outline: none;  /* Remove outline when clicked */
+}
+    </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+    const form = document.querySelector("form");
+    const inputs = form.querySelectorAll("input, select, textarea");
+
+    inputs.forEach(input => {
+        input.addEventListener("blur", function () {
+            if (!input.checkValidity()) {
+                input.classList.add("invalid-field");
+
+                if (!input.nextElementSibling || !input.nextElementSibling.classList.contains('error-message')) {
+                    const msg = document.createElement("div");
+                    msg.classList.add("error-message");
+                    msg.innerText = input.validationMessage;
+                    input.parentNode.insertBefore(msg, input.nextSibling);
+                }
+            } else {
+                input.classList.remove("invalid-field");
+
+                if (input.nextElementSibling && input.nextElementSibling.classList.contains('error-message')) {
+                    input.nextElementSibling.remove();
+                }
+            }
+        });
+    });
+
+    form.addEventListener("submit", function (e) {
+        let valid = true;
+        inputs.forEach(input => {
+            if (!input.checkValidity()) {
+                input.dispatchEvent(new Event("blur"));
+                valid = false;
+            }
+        });
+
+        if (!valid) {
+            e.preventDefault();
+            alert("Please correct the errors before submitting.");
+        }
+    });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".numeric-only").forEach(input => {
+        input.addEventListener("keypress", e => {
+            if (!/[0-9]/.test(e.key)) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+setTimeout(function() {
+    const alerts = document.querySelectorAll('.success-msg, .error-msg');
+    alerts.forEach(el => el.style.display = 'none');
+}, 3000); // Hide after 3 seconds
+
+
+        </script>        
+</head>
+<body>
+  
+   
+    <a href="{% url 'view_details' %}" class="back-link">View Records</a>
+    <div class="container">
+        {% if messages %}
+        {% for message in messages %}
+          <div class="{% if message.tags == 'success' %}success-msg{% elif message.tags == 'error' %}error-msg{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+      
+        <div class="logo-heading">
+            <img src="{% static 'images/logo1.png' %}" alt="logo">
+            <h1>BALAYESU VIDYALAYA GROUP OF INSTITUTIONS</h1></div>
+        <h2>Upload Student Details</h2>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+</body>
+</html>

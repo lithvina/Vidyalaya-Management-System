@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Announcements</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            margin: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .announcement-wrapper {
+            width: 50%;
+            overflow: hidden;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            white-space: nowrap;
+        }
+        .announcement-list {
+            display: flex;
+            white-space: nowrap;
+            position: absolute;
+            will-change: transform;
+        }
+        .announcement-item {
+            padding-right: 20px; /* Space between announcements */
+        }
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            text-decoration: none;
+            color: white;
+            background: #007BFF;
+            border-radius: 5px;
+        }
+        .announcement-link {
+        color: white; /* Set your preferred color */
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .announcement-link:hover {
+        text-decoration: none;
+        color: #FFD700; /* Example hover color */
+    }
+    </style>
+</head>
+<body>
+
+    <h1>Announcements</h1>
+
+    <div class="announcement-wrapper">
+        <div class="announcement-list" id="announcement-list">
+            {% for announcement in announcements %}
+                <span class="announcement-item">
+                    <a 
+                        href="{% if announcement.file %}{{ announcement.file.url }}{% else %}javascript:void(0);{% endif %}" 
+                        target="{% if announcement.file %}_blank{% endif %}" 
+                        rel="noopener noreferrer" 
+                        class="announcement-link">
+                        {{ announcement.content }}
+                    </a>
+                    &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+                </span>
+            {% empty %}
+                <span class="announcement-item">No announcements available.</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <a href="/" class="back-button">Back to Home</a>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let announcementList = document.getElementById("announcement-list");
+            let wrapperWidth = document.querySelector(".announcement-wrapper").offsetWidth;
+            let listWidth = announcementList.scrollWidth;
+            let position = wrapperWidth;
+
+            function scrollAnnouncements() {
+                position -= 1; // Adjust speed by changing this value
+                if (position < -listWidth) {
+                    position = wrapperWidth; // Reset position to right side
+                }
+                announcementList.style.transform = `translateX(${position}px)`;
+                requestAnimationFrame(scrollAnnouncements);
+            }
+
+            scrollAnnouncements();
+        });
+    </script>
+
+</body>
+</html>
